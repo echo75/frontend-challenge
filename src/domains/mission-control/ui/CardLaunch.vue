@@ -55,11 +55,14 @@ function formatDate(dateUtc: string) {
           variant="outline"
           size="icon-sm"
           class="rounded-full"
-          :class="{ 'border-yellow-400!': launchesStore.isFavorite(favId) }"
+          :class="{ 
+            'border-yellow-400 bg-yellow-50': launchesStore.isFavorite(favId),
+            'hover:border-yellow-100': !launchesStore.isFavorite(favId)
+          }"
           :aria-label="t('cardLaunch.toggleFavorite')"
           @click="toggleFavorite()"
         >
-          <Star />
+          <Star :class="{ 'fill-yellow-400 text-yellow-400': launchesStore.isFavorite(favId) }" />
         </Button>
       </CardAction>
       <CardTitle>{{ launch.name }}</CardTitle>
