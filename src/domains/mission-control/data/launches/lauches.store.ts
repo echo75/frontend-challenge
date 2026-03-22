@@ -15,29 +15,19 @@ export const useLaunchesStore = defineStore('launches', () => {
   const queryFilteredLaunches = computed(() => {
     if (selectedFilter.value === 'successful') {
       return {
-        success: {
-          $eq: true,
-          $ne: null,
-        },
+        success: true,
       };
     }
 
     if (selectedFilter.value === 'failed') {
       return {
-        success: {
-          $eq: false,
-          $ne: null,
-        },
+        success: false,
       };
     }
 
     if (selectedFilter.value === 'crew') {
       return {
-        success: {
-          $ne: null,
-        },
         crew: {
-          $exists: true,
           $ne: [],
         },
       };
@@ -46,22 +36,16 @@ export const useLaunchesStore = defineStore('launches', () => {
     if (selectedFilter.value === 'favorites') {
       return {
         id: { $in: [...favorites.values()] },
-        success: {
-          $ne: null,
-        },
       };
     }
 
-    return {
-      success: {
-        $ne: null,
-      },
-    };
+    // For 'all' - return empty query to get all launches
+    return {};
   });
+  
   const { data, isLoading, error, refetch } = useQuery(pastLaunchesQuery, () => ({
     queryFilter: queryFilteredLaunches.value,
     filter: selectedFilter.value,
-    lastFetched: lastFetched.value,
   }));
 
   const launchesList = computed(() => {
@@ -102,3 +86,5 @@ export const useLaunchesStore = defineStore('launches', () => {
     },
   };
 });
+
+

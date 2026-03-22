@@ -23,3 +23,7 @@
 1. launches.api.ts
 2. launches.types.ts
 3. test-api.ts
+
+### Add empty and error states to the Launches.vue component
+
+1. Edit ViewMissionControl.vue

@@ -1,30 +1,56 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button';
-import { Card, CardHeader, CardContent, CardFooter, CardAction } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardHeader, CardContent, CardFooter, CardAction, CardTitle, CardDescription } from '@/components/ui/card';
+import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
+import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogScrollContent } from '@/components/ui/dialog';
 import { useLaunchesStore } from '@/domains/mission-control/data/launches/lauches.store';
 import type { ListLaunch } from '@/domains/mission-control/data/launches/launches.types';
 import { Star } from 'lucide-vue-next';
 import { useI18n } from 'vue-i18n';
+import { toRefs } from 'vue';
 
-const { favId = '1' } = defineProps<{ launch: ListLaunch; favId?: string }>();
+const props = withDefaults(defineProps<{ launch: ListLaunch; favId?: string }>(), {
+  favId: '1',
+});
+
+const { launch, favId } = toRefs(props);
 
 const { t } = useI18n();
 const launchesStore = useLaunchesStore();
 
 function toggleFavorite() {
-  if (launchesStore.isFavorite(favId)) {
-    launchesStore.removeFavorite(favId);
+  if (launchesStore.isFavorite(favId.value)) {
+    launchesStore.removeFavorite(favId.value);
   } else {
-    launchesStore.addFavorite(favId);
+    launchesStore.addFavorite(favId.value);
   }
+}
+
+function formatDate(dateUtc: string) {
+  const date = new Date(dateUtc);
+  return date.toLocaleString('en-US', { 
+    month: 'long', 
+    day: 'numeric', 
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true 
+  });
 }
 </script>
 
-<!-- TODO: add name and description of the launch with success and failure badge -->
 <template>
   <Card>
     <CardHeader>
       <CardAction class="flex items-center gap-1">
+              <Badge v-if="launch.success === true" class="bg-green-400 text-black">
+        {{ t('general.success') }}
+      </Badge>
+      <Badge v-else-if="launch.success === false" variant="destructive">
+        {{ t('general.failed') }}
+      </Badge>
         <Button
           variant="outline"
           size="icon-sm"
@@ -36,16 +62,96 @@ function toggleFavorite() {
           <Star />
         </Button>
       </CardAction>
+      <CardTitle>{{ launch.name }}</CardTitle>
+      <CardDescription>
+        {{ formatDate(launch.dateUtc) }} • {{ launch.rocketName }}
+      </CardDescription>
+
     </CardHeader>
 
-    <CardContent>
-      <!-- TODO: a click on the patch for the mission/launch shows a popover with the detail -->
+    <CardContent class="space-y-4">
+      <!-- Mission Patch with Popover for Details -->
+      <Popover v-if="launch.patch">
+        <PopoverTrigger as-child>
+          <button type="button" class="cursor-pointer">
+            <img 
+              :src="launch.patch" 
+              :alt="t('cardLaunch.missionPatchAltText', { launch: launch.name })"
+              width="256"
+              height="256"
+              class="mx-auto rounded-lg hover:opacity-80 transition-opacity"
+            />
+          </button>
+        </PopoverTrigger>
+        <PopoverContent class="w-80">
+          <div class="space-y-2">
+            <h4 class="font-medium">{{ launch.name }}</h4>
+            <p v-if="launch.details" class="text-sm text-muted-foreground">
+              {{ launch.details }}
+            </p>
+            <p v-else class="text-sm text-muted-foreground italic">
+              No details available
+            </p>
+          </div>
+        </PopoverContent>
+      </Popover>
 
-      <!-- TODO: if the mission had a crew, list out each crew member name with their role and agency.
-       The name should be a link to their wikipedia page. When hovering over the details, show a tooltip with the image of the crew member. -->
+      <!-- Crew List with Tooltips -->
+      <div v-if="launch.crew && launch.crew.length > 0" class="space-y-2">
+        <h3 class="font-semibold text-sm">{{ t('general.crew') }}</h3>
+        <TooltipProvider>
+          <ul class="space-y-1">
+            <li v-for="member in launch.crew" :key="member.crew.id">
+              <Tooltip>
+                <TooltipTrigger as-child>
+                  <a 
+                    :href="member.crew.wikipedia" 
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-sm text-primary hover:underline"
+                  >
+                    {{ member.crew.name }} ({{ member.role }} • {{ member.crew.agency }})
+                  </a>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <img 
+                    :src="member.crew.image"
+                    :alt="t('cardLaunch.crewMemberAltText', { name: member.crew.name })"
+                    width="100"
+                    height="100"
+                    class="rounded"
+                  />
+                </TooltipContent>
+              </Tooltip>
+            </li>
+          </ul>
+        </TooltipProvider>
+      </div>
     </CardContent>
+
     <CardFooter class="flex-1 items-end">
-      <!-- TODO: If the mission has a lauch image, show a button that opens a dialog with the image. If the image is big, the dialog should be scrollable.  -->
+      <!-- Launch Image Dialog -->
+      <Dialog v-if="launch.image">
+        <DialogTrigger as-child>
+          <Button variant="outline" class="w-full">
+            {{ t('cardLaunch.dialogTriggerText') }}
+          </Button>
+        </DialogTrigger>
+        <DialogContent class="lg:max-w-4xl lg:max-h-[80vh]">
+          <DialogHeader>
+            <DialogTitle>
+              {{ t('cardLaunch.dialogTitle', { launch: launch.name }) }}
+            </DialogTitle>
+          </DialogHeader>
+          <DialogScrollContent>
+            <img 
+              :src="launch.image"
+              :alt="t('cardLaunch.missionImageAltText', { launch: launch.name })"
+              class="w-full h-auto rounded-lg"
+            />
+          </DialogScrollContent>
+        </DialogContent>
+      </Dialog>
     </CardFooter>
   </Card>
 </template>
