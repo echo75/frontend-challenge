@@ -29,6 +29,9 @@ export async function fetchPastLaunches(query: object): Promise<ListLaunch[]> {
             },
           },
         ],
+          sort: {
+          date_utc: 'asc'
+          },
         pagination: false,
       },
     }),
