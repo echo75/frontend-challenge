@@ -5,6 +5,8 @@ import GridLaunches from '@/domains/mission-control/ui/GridLaunches.vue';
 import { useI18n } from 'vue-i18n';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { SearchIcon } from 'lucide-vue-next';
+import EmptyLaunches from '@/domains/mission-control/ui/EmptyLaunches.vue';
+import ErrorLaunches from '@/domains/mission-control/ui/ErrorLaunches.vue';
 
 const launchesStore = useLaunchesStore();
 const { t } = useI18n();
@@ -31,14 +33,13 @@ const { t } = useI18n();
       </InputGroup>
     </section>
 
-    <!-- TODO: during loading the user should see a skeleton loader of 16 card placeholders -->
+ 
 
     <GridLaunches v-if="launchesStore.hasData" :launches="launchesStore.launchesList" />
 
     <template v-else-if="launchesStore.isEmpty">
-      <!-- TODO: If no lauches are in the results AND encountered an error, the user should see an informative message. It should also let him refetch the query -->
-
-      <!-- TODO: If no lauches are in the results, the user should see an informative message. It should also let him refetch the query -->
+      <ErrorLaunches v-if="launchesStore.hasError" @reload="launchesStore.refetch" />
+      <EmptyLaunches v-else @reload="launchesStore.refetch" />
     </template>
   </div>
 </template>
