@@ -15,3 +15,11 @@
 
 1. EmptyLaunches.vue
 2. ErrorLaunches.vue
+
+### Fix API request to the SpaceX API
+
+### Edit launches.api.ts to bring it to function and setting up a small test with src/test-api.ts
+
+1. launches.api.ts
+2. launches.types.ts
+3. test-api.ts
