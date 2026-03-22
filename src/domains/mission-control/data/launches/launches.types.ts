@@ -6,7 +6,7 @@ export interface Launch {
   net: boolean;
   window: number | null;
   rocket: Rocket;
-  successful: boolean | null;
+  success: boolean | null;
   failures: Failure[];
   details: string | null;
   crew: Crew[];

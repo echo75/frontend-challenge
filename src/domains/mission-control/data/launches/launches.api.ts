@@ -5,6 +5,7 @@ const QUERY_URL = 'https://api.spacexdata.com/v5/launches/query';
 export async function fetchPastLaunches(query: object): Promise<ListLaunch[]> {
   const res = await fetch(QUERY_URL, {
     method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       query,
       options: {
@@ -31,8 +32,12 @@ export async function fetchPastLaunches(query: object): Promise<ListLaunch[]> {
         pagination: false,
       },
     }),
-    headers: { 'Content-Type': 'application/json' },
   });
+
+  if (!res.ok) {
+    throw new Error(`SpaceX API request failed: ${res.status} ${res.statusText}`);
+  }
+
   const data = (await res.json()) as LaunchQueryResponse;
 
   return data.docs.map((launch) => {
@@ -40,12 +45,12 @@ export async function fetchPastLaunches(query: object): Promise<ListLaunch[]> {
       id: launch.id,
       name: launch.name,
       dateUtc: launch.date_utc,
-      success: launch.successful,
+      success: launch.success,
       details: launch.details,
       crew: launch.crew,
-      patch: launch.links.patch.small,
-      image: launch.links.flickr.original[0] ?? null,
-      rocketName: launch.rocket.name,
+      patch: launch.links?.patch?.small ?? null,
+      image: launch.links?.flickr?.original?.[0] ?? null,
+      rocketName: launch.rocket?.name ?? null,
     };
 
     return listLaunch;
