@@ -1,4 +1,8 @@
-# frontend-testaufgabe
+# frontend-challenge
+
+### My code here 
+
+Please have a look at the commit-history to see my coding in this challenge 
 
 ## Project Setup
 
