@@ -4,7 +4,8 @@ import crew from './data/crew.json' with { type: 'json' };
 import launches from './data/launches.json' with { type: 'json' };
 import rockets from './data/rockets.json' with { type: 'json' };
 
-// Local stand-in for the offline SpaceX API: POST /v5/launches/query
+// Stand-in for the offline SpaceX API: POST /v5/launches/query
+// Runs in the Vite dev and preview servers, and on Vercel through api/launches.ts.
 const PATH = '/v5/launches/query';
 
 const crewById = new Map(crew.map((member) => [member.id, member]));
@@ -49,16 +50,23 @@ function filterDocs({ success, crew, id, ...unknown }: Query) {
   );
 }
 
+// Takes the JSON request body and returns the JSON response body. Throws on invalid input.
+export function queryLaunches(body: string) {
+  const { query = {} } = JSON.parse(body) as { query?: Query };
+
+  return JSON.stringify({ docs: filterDocs(query) });
+}
+
 async function handle(req: IncomingMessage, res: ServerResponse, next: () => void) {
   if (req.method !== 'POST' || req.url !== PATH) return next();
 
   try {
     let body = '';
     for await (const chunk of req) body += chunk;
-    const { query = {} } = JSON.parse(body) as { query?: Query };
+    const result = queryLaunches(body);
 
     res.setHeader('Content-Type', 'application/json');
-    res.end(JSON.stringify({ docs: filterDocs(query) }));
+    res.end(result);
   } catch (error) {
     res.statusCode = 400;
     res.end(String(error));
