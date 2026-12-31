@@ -82,7 +82,8 @@ function formatDate(dateUtc: string) {
               :alt="t('cardLaunch.missionPatchAltText', { launch: launch.name })"
               width="256"
               height="256"
-              class="mx-auto rounded-lg hover:opacity-80 transition-opacity"
+              loading="lazy"
+              class="mx-auto aspect-square object-cover rounded-lg hover:opacity-80 transition-opacity"
             />
           </button>
         </PopoverTrigger>

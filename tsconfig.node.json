@@ -2,6 +2,8 @@
   "extends": "@tsconfig/node24/tsconfig.json",
   "include": [
     "vite.config.*",
+    "server/**/*.ts",
+    "server/data/*.json",
     "vitest.config.*",
     "vitest.browser.config.*",
     "tests/setup-browser-tests.ts",
@@ -15,6 +17,7 @@
   ],
   "compilerOptions": {
     "noEmit": true,
+    "resolveJsonModule": true,
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
     "module": "ESNext",
     "moduleResolution": "Bundler",

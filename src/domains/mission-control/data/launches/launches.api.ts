@@ -1,6 +1,7 @@
 import type { LaunchQueryResponse, ListLaunch } from '@/domains/mission-control/data/launches/launches.types';
 
-const QUERY_URL = 'https://api.spacexdata.com/v5/launches/query';
+// The public SpaceX API is offline. Dev and preview server override this URL, see server/spacex-api.ts.
+const QUERY_URL = import.meta.env.VITE_LAUNCHES_URL ?? 'https://api.spacexdata.com/v5/launches/query';
 
 export async function fetchPastLaunches(query: object): Promise<ListLaunch[]> {
   const res = await fetch(QUERY_URL, {
