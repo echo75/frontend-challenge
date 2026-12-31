@@ -5,7 +5,6 @@ import { fileURLToPath, URL } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  // @ts-expect-error - wrong plugin typing
   plugins: [vue(), tailwindcss()],
   resolve: {
     alias: {
